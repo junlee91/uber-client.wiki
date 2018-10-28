@@ -31,7 +31,7 @@ ReactDOM.render(
 );
 ```
 
-### Authentication
+### Configuring Authentication
 Every time clients make `Query` or `Mutation` or `Subscription`, the ApolloClient will intercept these requests and modify the operation context. Here, it's adding headers with `JWT` token.
 ```
 const client = new ApolloClient({
