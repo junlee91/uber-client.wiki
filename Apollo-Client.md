@@ -32,7 +32,7 @@ ReactDOM.render(
 ```
 
 ### Configuring Authentication
-Every time clients make `Query` or `Mutation` or `Subscription`, the ApolloClient will intercept these requests and modify the operation context. Here, it's adding headers with `JWT` token.
+Every time clients make `Query` or `Mutation` or `Subscription`, the ApolloClient will intercept these request objects and modify the operation context. Here, it's adding headers with `JWT` token.
 ```
 const client = new ApolloClient({
   // all requests made by client
@@ -45,4 +45,50 @@ const client = new ApolloClient({
   },
   ...
 });
+```
+
+### defaultState
+Similar to `initialState` in `redux` where it has default values such as currency, timezone, isLoggedIn, etc.
+```
+clientState: {
+    defaults: {
+      auth: {
+        __typename: "Auth",
+        isLoggedIn: Boolean(localStorage.getItem("jwt"))
+      }
+    },
+    resolvers: {
+      Mutation: {
+        ... 
+      }
+    }
+  },
+```
+
+**Updating defaultState**
+```
+Mutation: {
+  logUserIn: (_, { token }, { cache }) => {
+    localStorage.setItem("jwt", token);
+    cache.writeData({
+      data: {
+        auth: {
+          __typename: "Auth",
+          isLoggedIn: true
+        }
+      }
+    });
+    return null;
+  },
+  logUserOut: (_, __, { cache }) => {
+    localStorage.removeItem("jwt");
+    cache.writeData({
+      data: {
+        __typename: "Auth",
+        isLoggedIn: false
+      }
+    });
+    return null;
+  }
+}
 ```
